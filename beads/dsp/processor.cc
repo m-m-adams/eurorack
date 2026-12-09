@@ -95,6 +95,7 @@ void Processor::Configure(Media media, bool mono) {
   pre_reverb_limiter_.Init(1.0f / (sr * 4.0f), 0.9f);
   output_limiter_.Init(1.0f / (sr * 6.0f), 0.9f);
   trigger_generator_.Init(sr);
+  clock_period_tracker_.Init(sr);
   delay_controller_.Init(sr, max_delay * (mono ? 2 : 1));
   reverb_.Reset(sr);
 }
@@ -109,6 +110,13 @@ void Processor::Process(
     const FloatFrame* in,
     FloatFrame* out,
     size_t size) {
+  // In tempo mode, the SEED input does not trigger grains. Everything else
+  // sees a regular locked SEED button.
+  const bool tempo_mode = seed_button_state == SEED_BUTTON_STATE_LOCKED_TEMPO;
+  if (tempo_mode) {
+    seed_button_state = SEED_BUTTON_STATE_LOCKED;
+  }
+  
   const float delay_mode = delay_mode_transition_ > 0.0f;
   const float threshold = delay_mode ? 0.98f : 0.99f;
   const float direction = parameters.size.base > threshold ? 1.0f : -1.0f;
@@ -117,6 +125,21 @@ void Processor::Process(
   CONSTRAIN(delay_mode_transition_,
             -kDelayModeTransitionTime,
             +kDelayModeTransitionTime);
+  
+  // Measure the SEED clock period, and in clock or tempo mode, use it as the
+  // base delay time for the grains.
+  clock_period_tracker_.Process(seed_input, size);
+  Parameters synced_parameters = parameters;
+  synced_parameters.clock_period = 0.0f;
+#ifdef ENABLE_CLOCK_SYNCED_TIME
+  if (!delay_mode &&
+      seed_button_state == SEED_BUTTON_STATE_LOCKED &&
+      clock_period_tracker_.valid()) {
+    // The delay line runs at a fraction of the codec sample rate.
+    synced_parameters.clock_period = clock_period_tracker_.period() / \
+        float(ratio());
+  }
+#endif  // ENABLE_CLOCK_SYNCED_TIME
   
   float expo_fm_amount = 20.0f * (fabsf(density.base - 0.5f) - 0.225f);
   CONSTRAIN(expo_fm_amount, 0.0f, 1.0f);
@@ -149,7 +172,7 @@ void Processor::Process(
     taps = NULL;
     trigger_generator_.Render(
         seed_button_state,
-        seed_input,
+        tempo_mode ? NULL : seed_input,
         density.base,
         (1.0f - expo_fm_amount) * density.cv,
         expo_fm_amount * density.cv,
@@ -167,13 +190,15 @@ void Processor::Process(
   switch (media_) {
     case MEDIA_DIGITAL:
       processor_digital_.Process(
-          triggers, taps, freeze, parameters, feedback, mono_, in, out, size);
+          triggers, taps, freeze, synced_parameters, feedback, mono_, in, out,
+          size);
       copy(&in[0], &in[size], &dry_signal[0]);
       break;
     
     case MEDIA_VINTAGE_DIGITAL:
       processor_vintage_digital_.Process(
-          triggers, taps, freeze, parameters, feedback, mono_, in, out, size);
+          triggers, taps, freeze, synced_parameters, feedback, mono_, in, out,
+          size);
       for (size_t i = 0; i < size; ++i) {
         dry_signal[i].l = static_cast<int32_t>(in[i].l * 4096.0f) / 4096.0f;
         dry_signal[i].r = static_cast<int32_t>(in[i].r * 4096.0f) / 4096.0f;
@@ -182,14 +207,14 @@ void Processor::Process(
     
     case MEDIA_CLEAN_TAPE:
       processor_clean_tape_.Process(
-          triggers, taps, freeze, parameters, feedback, mono_, in, out,
+          triggers, taps, freeze, synced_parameters, feedback, mono_, in, out,
           size);
       copy(&in[0], &in[size], &dry_signal[0]);
       break;
     
     case MEDIA_DIRTY_TAPE:
       processor_dirty_tape_.Process(
-          triggers, taps, freeze, parameters, feedback, mono_, in, out,
+          triggers, taps, freeze, synced_parameters, feedback, mono_, in, out,
           size);
       for (size_t i = 0; i < size; ++i) {
         dry_signal[i].l = MuLaw2Lin(

@@ -37,6 +37,13 @@
 #include "beads/drivers/leds.h"
 #include "beads/drivers/switches.h"
 
+// SEED modes:
+// - gate mode (SEED LED off/on): tap SEED once.
+// - clock mode (SEED LED pulsing): hold SEED for 4s, or SEED + FREEZE.
+// - tempo mode (SEED LED dimly pulsing, flashing with the SEED input): SEED +
+//   FREEZE while already in clock mode. SEED + FREEZE again goes back to clock
+//   mode.
+
 // Enable two advanced features:
 // - MEDIA + SEED enables or disables monophonic grain mode.
 // - MEDIA + FREEZE trims the duration of the buffer to 0.
@@ -113,6 +120,10 @@ class Ui {
     return seed_button_locked_;
   }
   
+  inline bool seed_tempo_mode() const {
+    return seed_tempo_mode_;
+  }
+  
   inline void set_freeze_button_state(bool freeze_button_state) {
     freeze_button_state_ = freeze_button_state;
     freeze_led_state_ = freeze_button_state;
@@ -176,6 +187,8 @@ class Ui {
   
   bool seed_button_state_;
   bool seed_button_locked_;
+  bool seed_button_was_locked_;
+  bool seed_tempo_mode_;
   bool seed_led_state_;
   
   float overwrite_reserve_;

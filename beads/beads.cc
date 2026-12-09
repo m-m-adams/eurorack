@@ -205,6 +205,7 @@ void Process(
 #else
   p.monophonic_mode = false;
 #endif  // ENABLE_ADVANCED_FEATURES
+  p.clock_period = 0.0f;  // Set by the processor from the SEED clock.
 
   ModulatedParameter d;
   d.base = cv_reader.pot(POTS_ADC_CHANNEL_DENSITY);
@@ -234,7 +235,9 @@ void Process(
   m.output_gate = settings.state().gate_output_mode;
 
   SeedButtonState seed_button_state = ui.seed_button_locked()
-      ? SEED_BUTTON_STATE_LOCKED
+      ? (ui.seed_tempo_mode()
+          ? SEED_BUTTON_STATE_LOCKED_TEMPO
+          : SEED_BUTTON_STATE_LOCKED)
       : (ui.seed_button_state() ? SEED_BUTTON_STATE_ON : SEED_BUTTON_STATE_OFF);
   
   if (ui.trim_flag()) {

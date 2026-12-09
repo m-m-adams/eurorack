@@ -133,6 +133,7 @@ class GranularProcessor {
     p.pitch.has_cv = false;
     
     p.monophonic_mode = false;
+    p.clock_period = 0.0f;
 
     FloatFrame out;
     out.l = 0.0f;

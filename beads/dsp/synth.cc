@@ -69,10 +69,13 @@ void Synth::Render(
   float expo_fm_amount = 20.0f * (fabsf(density.base - 0.5f) - 0.225f);
   CONSTRAIN(expo_fm_amount, 0.0f, 1.0f);
 
+  // There is no TIME sync in the synth: tempo mode just generates free grains.
+  const bool tempo_mode = seed_button_state == SEED_BUTTON_STATE_LOCKED_TEMPO;
+  
   TriggerGenerator::Output triggers[size];
   trigger_generator_.Render(
-      seed_button_state,
-      seed_input,
+      tempo_mode ? SEED_BUTTON_STATE_LOCKED : seed_button_state,
+      tempo_mode ? NULL : seed_input,
       density.base,
       (1.0f - expo_fm_amount) * density.cv,
       expo_fm_amount * density.cv,

@@ -76,6 +76,8 @@ void Ui::Init(
   
   seed_button_state_ = false;
   seed_button_locked_ = true;
+  seed_button_was_locked_ = true;
+  seed_tempo_mode_ = false;
   seed_led_state_ = false;
   trim_flag_ = false;
   
@@ -201,7 +203,9 @@ void Ui::UpdateLeds() {
                   : 0);
         }
         
-        if (seed_button_locked_) {
+        if (seed_button_locked_ && seed_tempo_mode_) {
+          leds_.set(LED_SEED, seed_led_state_ ? 255 : (triangle >> 3) + 8);
+        } else if (seed_button_locked_) {
           leds_.set(LED_SEED, (triangle * 3 >> 2) + 64);
         } else {
           leds_.set(
@@ -245,9 +249,11 @@ void Ui::FlushEvents() {
 void Ui::OnSwitchPressed(const Event& e) {
   // Combo
   //
-  // SEED + FREEZE = seed lock.
+  // SEED + FREEZE = seed lock (clock mode). When already locked, toggles
+  // between clock mode and tempo mode.
   //
   if (switches_.pressed(SWITCH_SEED) && e.control_id == SWITCH_FREEZE) {
+    seed_tempo_mode_ = seed_button_was_locked_ && !seed_tempo_mode_;
     seed_button_locked_ = true;
     seed_button_state_ = false;
     ignore_release_[SWITCH_SEED] = ignore_release_[SWITCH_FREEZE] = true;
@@ -334,6 +340,9 @@ void Ui::OnSwitchPressed(const Event& e) {
       break;
 
     case SWITCH_SEED:
+      // Pressing SEED unlocks it. Remember whether it was locked, in case this
+      // turns out to be a SEED + FREEZE combo.
+      seed_button_was_locked_ = seed_button_locked_;
       if (seed_button_locked_) {
         seed_button_locked_ = false;
       }
@@ -394,6 +403,7 @@ void Ui::OnSwitchReleased(const Event& e) {
       {
         if (uint32_t(e.data) >= long_press_duration[SWITCH_SEED]) {
           seed_button_locked_ = true;
+          seed_tempo_mode_ = false;
         }
         seed_button_state_ = false;
       }

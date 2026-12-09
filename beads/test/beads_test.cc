@@ -529,6 +529,8 @@ void TestGranularPlayer() {
 
   Parameters p;
 
+  p.clock_period = 0.0f;
+
   p.time.base = 0.0f;
   p.time.attenuverter = 0.0f;
   p.time.has_cv = false;
@@ -628,6 +630,8 @@ void TestRandomPanning() {
 
   Parameters p;
 
+  p.clock_period = 0.0f;
+
   p.time.base = 0.0f;
   p.time.attenuverter = 0.0f;
   p.time.has_cv = false;
@@ -697,6 +701,8 @@ void TestSubsampleTriggering() {
 
   Parameters p;
 
+  p.clock_period = 0.0f;
+
   p.time.base = 0.1f;
   p.time.attenuverter = 0.0f;
   p.time.has_cv = false;
@@ -749,6 +755,8 @@ void TestGranularProcessor() {
 
   Parameters p;
 
+  p.clock_period = 0.0f;
+
   p.time.base = 0.5f;
   p.time.attenuverter = 0.1f;
   p.time.has_cv = false;
@@ -800,6 +808,8 @@ void TestProcessor() {
   proc.Configure(Processor::MEDIA_DIGITAL, false);
 
   Parameters p;
+
+  p.clock_period = 0.0f;
 
   p.time.base = 0.1f;
   p.time.attenuverter = 0.0f;
@@ -857,6 +867,8 @@ void TestProcessorDelay() {
   proc.Configure(Processor::MEDIA_DIGITAL, false);
 
   Parameters p;
+
+  p.clock_period = 0.0f;
 
   p.time.base = 0.7f;
   p.time.attenuverter = 0.0f;
@@ -926,6 +938,8 @@ void TestProcessorDelayBW() {
 
   Parameters p;
 
+  p.clock_period = 0.0f;
+
   p.time.base = 0.0f;
   p.time.attenuverter = 0.0f;
   p.time.has_cv = false;
@@ -983,6 +997,8 @@ void TestProcessorDelayTimeXFade() {
   proc.Configure(Processor::MEDIA_DIGITAL, false);
 
   Parameters p;
+
+  p.clock_period = 0.0f;
 
   p.time.base = 0.0f;
   p.time.attenuverter = 0.0f;
@@ -1043,6 +1059,8 @@ void TestProcessorTapDelay() {
   proc.Configure(Processor::MEDIA_DIGITAL, false);
 
   Parameters p;
+
+  p.clock_period = 0.0f;
   p.time.attenuverter = 0.0f;
   p.time.has_cv = false;
 
@@ -1129,6 +1147,8 @@ void TestProcessorTapDelayGlitch() {
   proc.Configure(Processor::MEDIA_DIGITAL, false);
 
   Parameters p;
+
+  p.clock_period = 0.0f;
   p.time.attenuverter = 0.0f;
   p.time.has_cv = false;
 
@@ -1199,6 +1219,8 @@ void TestProcessorTapDelayTempoChange() {
   proc.Configure(Processor::MEDIA_DIGITAL, false);
 
   Parameters p;
+
+  p.clock_period = 0.0f;
   p.time.base = 0.0f;
   p.time.attenuverter = 0.0f;
   p.time.has_cv = false;
@@ -1281,6 +1303,8 @@ void TestProcessorTapDelayDensityModulation() {
 
   Parameters p;
 
+  p.clock_period = 0.0f;
+
   p.time.base = 0.0f;
   p.time.attenuverter = 0.0f;
   p.time.has_cv = false;
@@ -1351,6 +1375,8 @@ void TestProcessorDelayGranularXFade() {
   proc.Configure(Processor::MEDIA_DIGITAL, false);
 
   Parameters p;
+
+  p.clock_period = 0.0f;
 
   p.time.base = 0.2f;
   p.time.attenuverter = 0.0f;
@@ -1439,6 +1465,8 @@ void TestProcessorMonophonicMode() {
   proc.Configure(Processor::MEDIA_DIGITAL, false);
 
   Parameters p;
+
+  p.clock_period = 0.0f;
 
   p.time.base = 0.1f;
   p.time.attenuverter = 0.3f;
@@ -1535,6 +1563,8 @@ void TestWavetableGranularPlayer() {
 
   Parameters p;
 
+  p.clock_period = 0.0f;
+
   p.time.attenuverter = 0.05f;
   p.time.has_cv = false;
 
@@ -1585,6 +1615,8 @@ void TestSynth() {
   synth.Init(reverb_buffer);
 
   Parameters p;
+
+  p.clock_period = 0.0f;
   
   p.time.base = 0.0f;
   p.time.attenuverter = 0.1f;
@@ -1640,6 +1672,8 @@ void TestSynthWavetableScanGlitch() {
   synth.Init(reverb_buffer);
 
   Parameters p;
+
+  p.clock_period = 0.0f;
   
   p.time.base = 0.0f;
   p.time.attenuverter = 0.0f;
@@ -1693,6 +1727,8 @@ void TestSynthSimpleSweep() {
   synth.Init(reverb_buffer);
 
   Parameters p;
+
+  p.clock_period = 0.0f;
   
   p.time.base = 0.0f;
   p.time.attenuverter = 0.0f;
@@ -1748,6 +1784,8 @@ void TestSynthFrequencySweep() {
   synth.Init(reverb_buffer);
 
   Parameters p;
+
+  p.clock_period = 0.0f;
   
   p.time.base = 0.0f;
   p.time.attenuverter = 0.0f;
@@ -2020,6 +2058,8 @@ void TestDelayModulation() {
   proc.Configure(Processor::MEDIA_DIGITAL, false);
 
   Parameters p;
+
+  p.clock_period = 0.0f;
   p.time.base = 1.0f;
   p.time.attenuverter = 0.0f;
   p.time.has_cv = false;
@@ -2083,6 +2123,8 @@ void TestFreezeGlitch() {
   proc.Configure(Processor::MEDIA_DIGITAL, false);
 
   Parameters p;
+
+  p.clock_period = 0.0f;
 
   p.time.base = 0.25f;
   p.time.attenuverter = 0.0f;

@@ -50,6 +50,11 @@ struct Parameters {
   RandomizedParameter shape;
   RandomizedParameter pitch;
   bool monophonic_mode;
+
+  // Period of the clock patched into the SEED input, in samples at the rate
+  // of the delay line. When non-zero, TIME selects a division or multiple of
+  // this period instead of a free position in the buffer. 0 disables it.
+  float clock_period;
 };
 
 template<typename T, int num_grains>
